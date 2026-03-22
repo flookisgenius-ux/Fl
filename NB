@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Fenton Percentile Calculator</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, select { margin: 5px; padding: 5px; }
+    .result { margin-top: 20px; font-size: 18px; }
+  </style>
+</head>
+<body>
+
+<h2>📊 Fenton Percentile Calculator</h2>
+
+<label>Gestational Age (weeks):</label>
+<input type="number" id="ga" step="0.1"><br>
+
+<label>Sex:</label>
+<select id="sex">
+  <option value="boy">Boy</option>
+  <option value="girl">Girl</option>
+</select><br>
+
+<label>Weight (kg):</label>
+<input type="number" id="weight" step="0.01"><br>
+
+<label>Length (cm):</label>
+<input type="number" id="length" step="0.1"><br>
+
+<label>OFC (cm):</label>
+<input type="number" id="ofc" step="0.1"><br>
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="result"></div>
+
+<script>
+
+// 🔹 Sample reference data (approx from Fenton chart)
+const data = {
+  boy: {
+    weight: [
+      {ga: 32, p10: 1.5, p50: 1.9, p90: 2.4},
+      {ga: 34, p10: 1.9, p50: 2.3, p90: 2.9},
+      {ga: 36, p10: 2.3, p50: 2.8, p90: 3.4}
+    ],
+    length: [
+      {ga: 32, p10: 41, p50: 43, p90: 45},
+      {ga: 34, p10: 43, p50: 45, p90: 47},
+      {ga: 36, p10: 45, p50: 47, p90: 49}
+    ],
+    ofc: [
+      {ga: 32, p10: 29, p50: 30.5, p90: 32},
+      {ga: 34, p10: 30, p50: 32, p90: 33.5},
+      {ga: 36, p10: 31.5, p50: 33.5, p90: 35}
+    ]
+  },
+
+  girl: {
+    weight: [
+      {ga: 32, p10: 1.4, p50: 1.8, p90: 2.3},
+      {ga: 34, p10: 1.8, p50: 2.2, p90: 2.7},
+      {ga: 36, p10: 2.2, p50: 2.6, p90: 3.2}
+    ],
+    length: [
+      {ga: 32, p10: 40, p50: 42, p90: 44},
+      {ga: 34, p10: 42, p50: 44, p90: 46},
+      {ga: 36, p10: 44, p50: 46, p90: 48}
+    ],
+    ofc: [
+      {ga: 32, p10: 28.5, p50: 30, p90: 31.5},
+      {ga: 34, p10: 29.5, p50: 31.5, p90: 33},
+      {ga: 36, p10: 31, p50: 33, p90: 34.5}
+    ]
+  }
+};
+
+// 🔹 หา closest GA
+function getClosest(arr, ga){
+  return arr.reduce((prev, curr) =>
+    Math.abs(curr.ga - ga) < Math.abs(prev.ga - ga) ? curr : prev
+  );
+}
+
+// 🔹 classify percentile
+function classify(value, ref){
+  if(value < ref.p10) return "<P10";
+  if(value < ref.p50) return "P10-50";
+  if(value < ref.p90) return "P50-90";
+  return ">P90";
+}
+
+function calculate(){
+  const ga = parseFloat(document.getElementById("ga").value);
+  const sex = document.getElementById("sex").value;
+  const weight = parseFloat(document.getElementById("weight").value);
+  const length = parseFloat(document.getElementById("length").value);
+  const ofc = parseFloat(document.getElementById("ofc").value);
+
+  const wRef = getClosest(data[sex].weight, ga);
+  const lRef = getClosest(data[sex].length, ga);
+  const oRef = getClosest(data[sex].ofc, ga);
+
+  const wRes = classify(weight, wRef);
+  const lRes = classify(length, lRef);
+  const oRes = classify(ofc, oRef);
+
+  document.getElementById("result").innerHTML = `
+    <b>Result:</b><br>
+    Weight: ${wRes}<br>
+    Length: ${lRes}<br>
+    OFC: ${oRes}
+  `;
+}
+
+</script>
+
+</body>
+</html>
